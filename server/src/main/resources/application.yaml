@@ -1,3 +1,11 @@
 spring:
   application:
     name: jwt_oauth
+  datasource:
+    url: jdbc:mysql://localhost:3306/jwt_oauth
+    username : root
+    password : asd798852!
+    driver-class-name: com.mysql.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
