@@ -21,7 +21,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtProvider jwtProvider;
 
-    public String reseolveToken(HttpServletRequest request){
+    public String resolveToken(HttpServletRequest request){
         String bearer = request.getHeader("Authorization");
         if(bearer != null && bearer.startsWith("Bearer ")){
             return bearer.substring(7);
@@ -35,7 +35,7 @@ public class JwtFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
 
     //토큰꺼내기 + 유효한지 검증 > springsecurity에 저장
-        String token = reseolveToken(request);
+        String token = resolveToken(request);
         if(token != null && jwtProvider.validateToken(token)) {
             //springsecurity 저장 : 유저정보추출>객체생성>저장
             Long userId = jwtProvider.getUserIdFromToken(token);

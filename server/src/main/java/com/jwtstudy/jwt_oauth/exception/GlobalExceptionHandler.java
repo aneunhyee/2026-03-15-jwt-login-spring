@@ -2,6 +2,7 @@ package com.jwtstudy.jwt_oauth.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -18,6 +19,17 @@ public class GlobalExceptionHandler {
                         errorCode.getStatus().value(),
                         errorCode.name(),
                         errorCode.getMessage()
+                ));
+    }
+    //@Vaild 실패시 :유효성검사
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidException(MethodArgumentNotValidException e){
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(
+                        400,
+                        ErrorCode.INVALID_INPUT.name(),
+                        ErrorCode.INVALID_INPUT.getMessage()
                 ));
     }
 

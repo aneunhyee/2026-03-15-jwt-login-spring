@@ -54,6 +54,9 @@ public class JwtProvider {
 
     //토큰검증
     public boolean validateToken(String token) {
+        System.out.println("validateToken 호출됨, token = [" + token + "]");
+        if(token == null) return false;
+
         try{
             Jwts.parser()
                     .verifyWith(getSigningKey())
@@ -64,6 +67,8 @@ public class JwtProvider {
             throw new CustomException(ErrorCode.EXPIRED_ACCESS_TOKEN);
         } catch(JwtException e){
             throw new CustomException(ErrorCode.INVALID_TOKEN);
+        } catch(Exception e){
+            return false;
         }
     }
 
