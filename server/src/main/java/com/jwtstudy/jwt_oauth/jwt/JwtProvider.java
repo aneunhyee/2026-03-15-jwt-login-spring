@@ -2,6 +2,7 @@ package com.jwtstudy.jwt_oauth.jwt;
 
 import com.jwtstudy.jwt_oauth.exception.CustomException;
 import com.jwtstudy.jwt_oauth.exception.ErrorCode;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -14,13 +15,14 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
-//토큰생성
-//토큰검증
-//토큰에서 유저정보 꺼내기
+//1.토큰생성(at,rt)
+//2.토큰검증
+//3.토큰에서 유저정보 꺼내기
 
 @Component
 @RequiredArgsConstructor
 public class JwtProvider {
+    //application.yaml의 jwt.secret 주입
     @Value("${jwt.secret}")
     private String secret;
 
@@ -29,20 +31,26 @@ public class JwtProvider {
 
     @Value("${jwt.refresh-expiration}")
     private Long refreshExpiration;
-
+    //secret 문자열 > jwt 서명용 키 객체로 변환
     private SecretKey getSigningKey(){
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
-    }; //jwt 서명용 키로 변환
+    };
 
+    //at 생성
+    //subject : userId (토큰의 주인이 누군지)
+    //claim : role (권한정보)
+    //만료시간 : 현재시간 + accessExpiration
     public String generateAccessToken(Long userId, String role) {
         return Jwts.builder()
                 .subject(String.valueOf(userId))
                 .claim("role",role)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis()+accessExpiration))
-                .signWith(getSigningKey())
-                .compact();
+                .signWith(getSigningKey())  //서명-위조 방지
+                .compact();                 //최종 토큰 문자열 반환
     }
+    //rt 생성
+    //at 재발급용 → role 정보 불필요
     public String generateRefreshToken(Long userId) {
         return Jwts.builder()
                 .subject(String.valueOf(userId))
@@ -52,43 +60,36 @@ public class JwtProvider {
                 .compact();
     }
 
-    //토큰검증
-    public boolean validateToken(String token) {
-        System.out.println("validateToken 호출됨, token = [" + token + "]");
-        if(token == null) return false;
-
+    //jwt 토큰 문자열 파싱
+    private Claims parseClaims(String token){
         try{
-            Jwts.parser()
-                    .verifyWith(getSigningKey())
+            return Jwts.parser()
+                    .verifyWith(getSigningKey()) //서명검증
                     .build()
-                    .parseSignedClaims(token);
-            return true;
-        } catch(ExpiredJwtException e){
+                    .parseSignedClaims(token)  //토큰파싱
+                    .getPayload();              //데이터 반환
+        }catch (ExpiredJwtException e){
             throw new CustomException(ErrorCode.EXPIRED_ACCESS_TOKEN);
-        } catch(JwtException e){
+        }catch (JwtException e){
             throw new CustomException(ErrorCode.INVALID_TOKEN);
-        } catch(Exception e){
-            return false;
         }
     }
 
-    public Long getUserIdFromToken(String token) {
-        return Long.valueOf(
-                Jwts.parser()
-                        .verifyWith(getSigningKey())
-                        .build()
-                        .parseSignedClaims(token)
-                        .getPayload()
-                        .getSubject()
-        );
+    //토큰 유효성 검증
+    //1. null체크
+    //2. 서명 위변조 여부 확인
+    //3. 만료 여부 확인
+    public boolean validateToken(String token) {
+        if(token == null) return false;
+        parseClaims(token);
+        return true;
     }
-
+    //토큰 커스텀 클레임에서 Id 추출
+    public Long getUserIdFromToken(String token) {
+        return Long.valueOf(parseClaims(token).getSubject());
+    }
+    //토큰 커스텀 클레임에서 role 추출
     public String getRoleFromToken(String token) {
-        return Jwts.parser()
-                .verifyWith(getSigningKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload()
-                .get("role",String.class);
+        return parseClaims(token).get("role", String.class);
     }
 }
