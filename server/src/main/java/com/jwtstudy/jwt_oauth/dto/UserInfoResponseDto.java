@@ -1,8 +1,10 @@
 package com.jwtstudy.jwt_oauth.dto;
 
-import lombok.Setter;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
-@Setter
+@Getter
+@AllArgsConstructor
 public class UserInfoResponseDto {
     private String email;
     private String name;

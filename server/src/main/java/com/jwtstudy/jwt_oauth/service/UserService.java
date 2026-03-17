@@ -4,13 +4,16 @@ import com.jwtstudy.jwt_oauth.domain.User;
 import com.jwtstudy.jwt_oauth.dto.LoginRequestDto;
 import com.jwtstudy.jwt_oauth.dto.LoginResponseDto;
 import com.jwtstudy.jwt_oauth.dto.RegisterRequestDto;
+import com.jwtstudy.jwt_oauth.dto.UserInfoResponseDto;
 import com.jwtstudy.jwt_oauth.exception.CustomException;
 import com.jwtstudy.jwt_oauth.exception.ErrorCode;
 import com.jwtstudy.jwt_oauth.jwt.JwtProvider;
+import com.jwtstudy.jwt_oauth.repository.RefreshTokenRepository;
 import com.jwtstudy.jwt_oauth.repository.UserRepository;
 import com.nimbusds.openid.connect.sdk.UserInfoResponse;
 import com.nimbusds.openid.connect.sdk.claims.UserInfo;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +23,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtProvider jwtProvider;
+    private final RefreshTokenRepository refreshTokenRepository;
 
     //회원가입
     public void register(RegisterRequestDto request) {
@@ -42,11 +46,11 @@ public class UserService {
     public LoginResponseDto login(LoginRequestDto request) {
         //유저조회
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(()-> new CustomException(ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(()-> new CustomException(ErrorCode.INVALID_PASSWORD));
 
-        //비밀번호일치
+        //비밀번호불일치
         if(!passwordEncoder.matches(request.getPassword(), user.getPassword())){
-            throw new CustomException(ErrorCode.USER_NOT_FOUND);
+            throw new CustomException(ErrorCode.INVALID_PASSWORD);
         }
 
         //일치하면 토큰 발급
@@ -56,10 +60,16 @@ public class UserService {
     }
 
     //로그아웃
+    public void logout(Long userId){
+        //리프레시 토큰 삭제
+        User user = userRepository.findById(userId).orElseThrow(()-> new CustomException(ErrorCode.USER_NOT_FOUND));
+        refreshTokenRepository.deleteById(userId);
+    }
 
     //유저조회
-    public UserInfoResponse getUserInfo(){
-        User user = userRepository.
+    public UserInfoResponseDto getUserInfo(Long userId) {
+        User user = userRepository.findById(userId).orElseThrow(()-> new CustomException(ErrorCode.USER_NOT_FOUND));
+        return new UserInfoResponseDto(user.getEmail(), user.getName());
     }
 
 }

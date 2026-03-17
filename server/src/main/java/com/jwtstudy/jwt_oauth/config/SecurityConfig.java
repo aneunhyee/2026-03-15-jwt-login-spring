@@ -22,7 +22,8 @@ public class SecurityConfig {
                 .formLogin(form->form.disable())
                 .httpBasic(httpBasic->httpBasic.disable())
                 .authorizeHttpRequests(auth->auth
-                        .anyRequest().permitAll()
+                        .requestMatchers("/auth/**").permitAll()
+                        .anyRequest().authenticated()
 
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
