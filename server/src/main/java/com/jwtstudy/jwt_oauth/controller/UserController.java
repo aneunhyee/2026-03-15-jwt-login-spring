@@ -5,6 +5,9 @@ import com.jwtstudy.jwt_oauth.dto.LoginResponseDto;
 import com.jwtstudy.jwt_oauth.dto.RegisterRequestDto;
 import com.jwtstudy.jwt_oauth.dto.UserInfoResponseDto;
 import com.jwtstudy.jwt_oauth.service.UserService;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
+    private final HttpServletRequest httpServletRequest;
 
     @PostMapping("/auth/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequestDto request) {
@@ -28,11 +32,18 @@ public class UserController {
     }
 
     @PostMapping("/auth/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequestDto request){
-        LoginResponseDto response = userService.login(request);
+    public ResponseEntity<?> login(@RequestBody LoginRequestDto request, HttpServletResponse httpServletResponse){
+        LoginResponseDto loginResponse = userService.login(request);
+
+        //쿠키에 rt담기
+        Cookie cookie = new Cookie("refreshToken", loginResponse.getRefreshToken());
+        cookie.setHttpOnly(true);
+        cookie.setPath("/");
+        httpServletResponse.addCookie(cookie);
+
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(response);
+                .body(loginResponse);
     }
 
     @GetMapping("/user/userInfo")

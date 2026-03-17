@@ -53,6 +53,9 @@ public class UserService {
 
         //일치하면 토큰 발급
         String accessToken = jwtProvider.generateAccessToken(user.getId(),user.getRole());
+        if(refreshTokenRepository.existsByUser(user)) {
+            refreshTokenRepository.deleteByUser(user);
+        }
         String refreshToken = jwtProvider.generateRefreshToken(user.getId());
 
         refreshTokenRepository.save(
@@ -64,14 +67,14 @@ public class UserService {
 
         );
 
-        return new LoginResponseDto(accessToken);
+        return new LoginResponseDto(accessToken, refreshToken);
     }
 
     //로그아웃
     public void logout(Long userId){
         //리프레시 토큰 삭제
         User user = userRepository.findById(userId).orElseThrow(()-> new CustomException(ErrorCode.USER_NOT_FOUND));
-        refreshTokenRepository.deleteById(userId);
+        refreshTokenRepository.deleteByUser(user);
     }
 
     //유저조회
