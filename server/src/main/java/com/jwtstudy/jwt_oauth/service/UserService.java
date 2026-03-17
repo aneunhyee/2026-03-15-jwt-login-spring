@@ -14,6 +14,7 @@ import com.jwtstudy.jwt_oauth.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +25,7 @@ public class UserService {
     private final RefreshTokenRepository refreshTokenRepository;
 
     //회원가입
+    @Transactional
     public void register(RegisterRequestDto request) {
         //중복확인
         if(userRepository.existsByEmail(request.getEmail())){
@@ -41,6 +43,7 @@ public class UserService {
     }
 
     //로그인
+    @Transactional
     public LoginResponseDto login(LoginRequestDto request) {
         //유저조회
         User user = userRepository.findByEmail(request.getEmail())
@@ -55,6 +58,7 @@ public class UserService {
         String accessToken = jwtProvider.generateAccessToken(user.getId(),user.getRole());
         if(refreshTokenRepository.existsByUser(user)) {
             refreshTokenRepository.deleteByUser(user);
+            refreshTokenRepository.flush();
         }
         String refreshToken = jwtProvider.generateRefreshToken(user.getId());
 
@@ -71,6 +75,7 @@ public class UserService {
     }
 
     //로그아웃
+    @Transactional
     public void logout(Long userId){
         //리프레시 토큰 삭제
         User user = userRepository.findById(userId).orElseThrow(()-> new CustomException(ErrorCode.USER_NOT_FOUND));
@@ -78,6 +83,7 @@ public class UserService {
     }
 
     //유저조회
+    @Transactional(readOnly = true)
     public UserInfoResponseDto getUserInfo(Long userId) {
         User user = userRepository.findById(userId).orElseThrow(()-> new CustomException(ErrorCode.USER_NOT_FOUND));
         return new UserInfoResponseDto(user.getEmail(), user.getName());
