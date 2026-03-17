@@ -16,6 +16,7 @@ public enum ErrorCode {
 
     //user
     DUPLICATE_EMAIL(HttpStatus.UNAUTHORIZED, "중복된 이메일 입니다"),
+    USER_NOT_FOUND(HttpStatus.BAD_REQUEST, "아이디 또는 비밀번호가 올바르지않습니다."),
 
     //vaild
     INVALID_INPUT(HttpStatus.BAD_REQUEST, "잘못된 입력입니다"),

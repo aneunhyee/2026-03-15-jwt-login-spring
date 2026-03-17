@@ -1,5 +1,6 @@
 package com.jwtstudy.jwt_oauth.jwt;
 
+import com.jwtstudy.jwt_oauth.domain.Role;
 import com.jwtstudy.jwt_oauth.exception.CustomException;
 import com.jwtstudy.jwt_oauth.exception.ErrorCode;
 import io.jsonwebtoken.Claims;
@@ -40,7 +41,7 @@ public class JwtProvider {
     //subject : userId (토큰의 주인이 누군지)
     //claim : role (권한정보)
     //만료시간 : 현재시간 + accessExpiration
-    public String generateAccessToken(Long userId, String role) {
+    public String generateAccessToken(Long userId, Role role) {
         return Jwts.builder()
                 .subject(String.valueOf(userId))
                 .claim("role",role)

@@ -1,10 +1,15 @@
 package com.jwtstudy.jwt_oauth.service;
 
 import com.jwtstudy.jwt_oauth.domain.User;
+import com.jwtstudy.jwt_oauth.dto.LoginRequestDto;
+import com.jwtstudy.jwt_oauth.dto.LoginResponseDto;
 import com.jwtstudy.jwt_oauth.dto.RegisterRequestDto;
 import com.jwtstudy.jwt_oauth.exception.CustomException;
 import com.jwtstudy.jwt_oauth.exception.ErrorCode;
+import com.jwtstudy.jwt_oauth.jwt.JwtProvider;
 import com.jwtstudy.jwt_oauth.repository.UserRepository;
+import com.nimbusds.openid.connect.sdk.UserInfoResponse;
+import com.nimbusds.openid.connect.sdk.claims.UserInfo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -14,6 +19,7 @@ import org.springframework.stereotype.Service;
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtProvider jwtProvider;
 
     //회원가입
     public void register(RegisterRequestDto request) {
@@ -33,8 +39,27 @@ public class UserService {
     }
 
     //로그인
+    public LoginResponseDto login(LoginRequestDto request) {
+        //유저조회
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(()-> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        //비밀번호일치
+        if(!passwordEncoder.matches(request.getPassword(), user.getPassword())){
+            throw new CustomException(ErrorCode.USER_NOT_FOUND);
+        }
+
+        //일치하면 토큰 발급
+        String token = jwtProvider.generateAccessToken(user.getId(),user.getRole());
+
+        return new LoginResponseDto(token);
+    }
 
     //로그아웃
 
     //유저조회
+    public UserInfoResponse getUserInfo(){
+        User user = userRepository.
+    }
+
 }

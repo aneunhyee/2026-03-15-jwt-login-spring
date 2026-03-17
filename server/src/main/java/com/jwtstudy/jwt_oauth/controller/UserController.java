@@ -1,5 +1,7 @@
 package com.jwtstudy.jwt_oauth.controller;
 
+import com.jwtstudy.jwt_oauth.dto.LoginRequestDto;
+import com.jwtstudy.jwt_oauth.dto.LoginResponseDto;
 import com.jwtstudy.jwt_oauth.dto.RegisterRequestDto;
 import com.jwtstudy.jwt_oauth.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -21,5 +23,13 @@ public class UserController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .build();
+    }
+
+    @PostMapping("/auth/login")
+    public ResponseEntity<?> login(@RequestBody LoginRequestDto request){
+        LoginResponseDto response = userService.login(request);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
     }
 }
