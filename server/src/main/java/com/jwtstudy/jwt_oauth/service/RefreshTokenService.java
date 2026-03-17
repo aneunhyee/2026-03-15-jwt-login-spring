@@ -3,6 +3,7 @@ package com.jwtstudy.jwt_oauth.service;
 import ch.qos.logback.core.spi.ErrorCodes;
 import com.jwtstudy.jwt_oauth.domain.RefreshToken;
 import com.jwtstudy.jwt_oauth.domain.User;
+import com.jwtstudy.jwt_oauth.dto.ReissueResponseDto;
 import com.jwtstudy.jwt_oauth.exception.CustomException;
 import com.jwtstudy.jwt_oauth.exception.ErrorCode;
 import com.jwtstudy.jwt_oauth.jwt.JwtProvider;
@@ -17,7 +18,7 @@ public class RefreshTokenService {
     private final JwtProvider jwtProvider;
 
     //at 재발급
-    public String reissue(String refreshTokenStr) {
+    public ReissueResponseDto reissue(String refreshTokenStr) {
         //rt 유효성검사
         jwtProvider.validateToken(String.valueOf(refreshTokenStr));
 
@@ -29,6 +30,8 @@ public class RefreshTokenService {
         User user = refreshToken.getUser();
 
         //새 at 발급
-        return jwtProvider.generateAccessToken(user.getId(),user.getRole());
+        String response = jwtProvider.generateAccessToken(user.getId(),user.getRole());
+
+        return new ReissueResponseDto(response);
     }
 }

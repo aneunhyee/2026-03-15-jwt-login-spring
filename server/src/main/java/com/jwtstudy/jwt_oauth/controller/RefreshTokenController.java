@@ -1,5 +1,6 @@
 package com.jwtstudy.jwt_oauth.controller;
 
+import com.jwtstudy.jwt_oauth.dto.ReissueResponseDto;
 import com.jwtstudy.jwt_oauth.service.RefreshTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,9 +16,9 @@ public class RefreshTokenController {
 
     @PostMapping("/auth/reissue")
     public ResponseEntity<?> reissue(@CookieValue(name="refreshToken") String refreshToken) {
-        String newAccessToken = refreshTokenService.reissue(refreshToken);
+        ReissueResponseDto response = refreshTokenService.reissue(refreshToken);
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(newAccessToken);
+                .body(response);
     }
 }
