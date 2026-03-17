@@ -1,5 +1,6 @@
 package com.jwtstudy.jwt_oauth.service;
 
+import com.jwtstudy.jwt_oauth.domain.RefreshToken;
 import com.jwtstudy.jwt_oauth.domain.User;
 import com.jwtstudy.jwt_oauth.dto.LoginRequestDto;
 import com.jwtstudy.jwt_oauth.dto.LoginResponseDto;
@@ -10,10 +11,7 @@ import com.jwtstudy.jwt_oauth.exception.ErrorCode;
 import com.jwtstudy.jwt_oauth.jwt.JwtProvider;
 import com.jwtstudy.jwt_oauth.repository.RefreshTokenRepository;
 import com.jwtstudy.jwt_oauth.repository.UserRepository;
-import com.nimbusds.openid.connect.sdk.UserInfoResponse;
-import com.nimbusds.openid.connect.sdk.claims.UserInfo;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -54,9 +52,19 @@ public class UserService {
         }
 
         //일치하면 토큰 발급
-        String token = jwtProvider.generateAccessToken(user.getId(),user.getRole());
+        String accessToken = jwtProvider.generateAccessToken(user.getId(),user.getRole());
+        String refreshToken = jwtProvider.generateRefreshToken(user.getId());
 
-        return new LoginResponseDto(token);
+        refreshTokenRepository.save(
+                RefreshToken.builder()
+                        .user(user)
+                        .token(refreshToken)
+                        .expiresAt(jwtProvider.getRefreshTokenExpiry())
+                .build()
+
+        );
+
+        return new LoginResponseDto(accessToken);
     }
 
     //로그아웃

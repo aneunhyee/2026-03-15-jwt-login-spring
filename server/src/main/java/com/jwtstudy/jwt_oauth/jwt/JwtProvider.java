@@ -14,6 +14,8 @@ import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 //1.토큰생성(at,rt)
@@ -92,5 +94,10 @@ public class JwtProvider {
     //토큰 커스텀 클레임에서 role 추출
     public String getRoleFromToken(String token) {
         return parseClaims(token).get("role", String.class);
+    }
+
+    //refreshtoken builder용 만료시간 반환
+    public LocalDateTime getRefreshTokenExpiry(){
+        return LocalDateTime.now().plusSeconds(refreshExpiration/1000);
     }
 }
