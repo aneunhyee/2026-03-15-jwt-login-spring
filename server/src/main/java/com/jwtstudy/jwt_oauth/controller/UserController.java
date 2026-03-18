@@ -35,10 +35,11 @@ public class UserController {
     public ResponseEntity<?> login(@RequestBody LoginRequestDto request, HttpServletResponse httpServletResponse){
         LoginResponseDto loginResponse = userService.login(request);
 
-        //쿠키에 rt담기
+        //브라우저- 쿠키담기
         Cookie cookie = new Cookie("refreshToken", loginResponse.getRefreshToken());
         cookie.setHttpOnly(true);
         cookie.setPath("/");
+        cookie.setMaxAge(60*60*24*7);
         httpServletResponse.addCookie(cookie);
 
         return ResponseEntity
@@ -56,10 +57,13 @@ public class UserController {
 
     @PostMapping("/auth/logout")
     public ResponseEntity<?> logout(@AuthenticationPrincipal Long userId) {
+        //db- rt삭제
         userService.logout(userId);
+        //브라우저- 쿠키삭제
+        Cookie cookie = new Cookie("refreshToken", null);
+        cookie.setMaxAge(0);
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .build();
     }
-
 }

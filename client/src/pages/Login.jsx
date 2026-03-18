@@ -14,7 +14,6 @@ function Login() {
         try {
             const { data } = await loginApi(email, password);
             setAccessToken(data.accessToken);
-            console.log(data.accessToken);
             navigate('/home');
         } catch (err) {
             setError(err.response?.data?.message);

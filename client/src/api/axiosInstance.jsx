@@ -6,6 +6,7 @@ let accessToken = null;
 export const setAccessToken = (token) => {
     accessToken = token;
 }
+export const getAccessToken = () => accessToken;
 
 const api = axios.create({
     baseURL: "http://localhost:8080",
@@ -13,12 +14,14 @@ const api = axios.create({
     headers: {
         'ContentType': 'application/json'
     },
+    withCredentials: true,
 })
 
 //요청 인터셉터 - AT 자동 첨부
 api.interceptors.request.use((config) => {
-    if (accessToken) {
-        config.headers.Authorization = `Bearer ${accessToken}`;
+    const token = getAccessToken();
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
 });

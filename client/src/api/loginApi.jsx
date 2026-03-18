@@ -24,3 +24,12 @@ export const loginApi = (email, password) => {
 export const userInfoApi = () => {
     return api.get('/user/userInfo')
 }
+
+
+/**
+ * 로그아웃
+ * 
+ */
+export const logoutApi = () => {
+    return api.post("/auth/logout")
+}

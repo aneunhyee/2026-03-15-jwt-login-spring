@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class RefreshTokenController {
     private final RefreshTokenService refreshTokenService;
-
+    
     @PostMapping("/auth/reissue")
     public ResponseEntity<?> reissue(@CookieValue(name="refreshToken") String refreshToken) {
         ReissueResponseDto response = refreshTokenService.reissue(refreshToken);
