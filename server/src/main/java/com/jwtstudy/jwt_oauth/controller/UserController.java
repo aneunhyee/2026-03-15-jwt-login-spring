@@ -56,12 +56,18 @@ public class UserController {
     }
 
     @PostMapping("/auth/logout")
-    public ResponseEntity<?> logout(@AuthenticationPrincipal Long userId) {
-        //db- rt삭제
-        userService.logout(userId);
+    public ResponseEntity<?> logout(@AuthenticationPrincipal Long userId,
+                                    HttpServletResponse response) {
+
         //브라우저- 쿠키삭제
         Cookie cookie = new Cookie("refreshToken", null);
         cookie.setMaxAge(0);
+        cookie.setPath("/");
+        response.addCookie(cookie);
+
+        //db- rt삭제
+        userService.logout(userId);
+
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .build();

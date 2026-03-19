@@ -37,7 +37,6 @@ public class JwtFilter extends OncePerRequestFilter {
     /**
      * [WHAT] Authorization 헤더에서 순수 토큰 문자열을 꺼내는 메서드
      */
-
     public String resolveToken(HttpServletRequest request){
         String bearer = request.getHeader("Authorization");
         if(bearer != null && bearer.startsWith("Bearer ")){

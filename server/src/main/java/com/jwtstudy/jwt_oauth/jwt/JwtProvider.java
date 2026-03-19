@@ -18,14 +18,17 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
 
-//1.토큰생성(at,rt)
-//2.토큰검증
-//3.토큰에서 유저정보 꺼내기
+/**
+ * [WHAT] JWT 토큰 생성 / 검증 / 파싱 담당 컴포넌트
+ * [WHY] 토큰 관련 로직을 한 곳에서 관리하기 위해 분리
+ *          JwtFilter, UserService 등에서 주입받아 사용
+ */
 
 @Component
 @RequiredArgsConstructor
 public class JwtProvider {
-    //application.yaml의 비밀키,AT만료시간,RT만료시간 주입
+
+    //[WHAT] application.yaml에서 비밀키, AT/RT 만료시간 주입
     @Value("${jwt.secret}")
     private String secret;
 
@@ -34,15 +37,17 @@ public class JwtProvider {
 
     @Value("${jwt.refresh-expiration}")
     private Long refreshExpiration;
-    //비밀키 -> jwt 서명용 키 객체로 변환
+
+    // [WHAT] 문자열 비밀키 → JWT 서명용 키 객체로 변환
+    // [WHY]  JJWT 라이브러리는 SecretKey 타입을 요구함
     private SecretKey getSigningKey(){
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     };
 
-    //AT 생성
-    //subject : userId 토큰 유저 구분
-    //claim : role (권한정보)
-    //만료시간 : 현재시간 + accessExpiration
+    // [WHAT] Access Token 생성
+    // [WHY]  subject : userId로 유저 구분
+    //        claim : role 권한 정보 포함
+    //        만료시간 : 현재시간 + accessExpiration
     public String generateAccessToken(Long userId, Role role) {
         return Jwts.builder()
                 .subject(String.valueOf(userId))
@@ -52,8 +57,10 @@ public class JwtProvider {
                 .signWith(getSigningKey())  //서명-위조 방지
                 .compact();                 //최종 토큰 문자열 반환
     }
-    //RT 생성
-    //AT 재발급용 → role 정보 불필요
+
+    // [WHAT] Refresh Token 생성
+    // [WHY]  AT 재발급용이므로 role 정보 불필요
+    //        subject(userId)와 만료시간만 포함
     public String generateRefreshToken(Long userId) {
         return Jwts.builder()
                 .subject(String.valueOf(userId))
@@ -63,7 +70,10 @@ public class JwtProvider {
                 .compact();
     }
 
-    //AT 토큰 문자열 파싱
+    // [WHAT] AT 파싱 → Claims(payload) 반환
+    // [WHY]  서명 검증 + 만료 여부를 파싱 시점에 함께 처리
+    //        ExpiredJwtException : 만료된 토큰 → EXPIRED_ACCESS_TOKEN
+    //        JwtException        : 위변조 등 그 외 → INVALID_TOKEN
     private Claims parseClaims(String token){
         try{
             return Jwts.parser()
@@ -78,7 +88,9 @@ public class JwtProvider {
         }
     }
 
-    //RT 토큰 문자열 파싱
+    // [WHAT] RT 파싱 → Claims(payload) 반환
+    // [WHY]  AT와 만료 에러코드가 다름 (EXPIRED_REFRESH_TOKEN)
+    //        별도 메서드로 분리해서 에러코드 구분
     private Claims parseRefreshClaims(String token){
         try{
             return Jwts.parser()
@@ -93,34 +105,35 @@ public class JwtProvider {
         }
     }
 
-    //토큰 유효성 검증
-    //1. null체크
-    //2. 서명 위변조 여부 확인
-    //3. 만료 여부 확인
 
-    //AT 유효성검사
+    // [WHAT] AT 유효성 검증
+    // [WHY]  null 체크 후 parseClaims 호출
+    //        parseClaims 내부에서 서명 위변조 / 만료 여부까지 검증
     public void validateToken(String token) {
         if (token == null) throw new CustomException(ErrorCode.INVALID_TOKEN);
         parseClaims(token);
     }
 
-    //RT 유효성검사
+    // [WHAT] RT 유효성 검증
+    // [WHY]  AT와 동일한 구조, RT 전용 파싱 메서드 사용
     public void validateRefreshToken(String token) {
         if(token == null) throw new CustomException(ErrorCode.INVALID_TOKEN);
         parseRefreshClaims(token);
     }
 
 
-    //토큰 커스텀 클레임에서 Id 추출
+    // [WHAT] AT의 subject(userId) 추출
     public Long getUserIdFromToken(String token) {
         return Long.valueOf(parseClaims(token).getSubject());
     }
-    //토큰 커스텀 클레임에서 role 추출
+    // [WHAT] AT의 커스텀 클레임에서 role 추출
     public String getRoleFromToken(String token) {
         return parseClaims(token).get("role", String.class);
     }
 
-    //refreshtoken builder용 만료시간 반환
+    // [WHAT] RT 만료시간을 LocalDateTime으로 반환
+    // [WHY]  DB에 RT 저장 시 만료시간 컬럼에 넣기 위해
+    //        refreshExpiration은 ms 단위라 /1000으로 초 변환
     public LocalDateTime getRefreshTokenExpiry(){
         return LocalDateTime.now().plusSeconds(refreshExpiration/1000);
     }

@@ -60,7 +60,8 @@ public class SecurityConfig {
                 //      jwt 방식은 직접 만든 /auth/login API로 인증하기 때문
                 .formLogin(form->form.disable())
 
-                // Q : ..?
+                // Q : authentictationEntryPoint 설정이 없으면 token=null일 때 403이 반환됨
+                //      -> 인증 실패임에도 403으로 내려와서 클라이언트가 혼란
                 //[WHAT] Http basic 인증 비활성화
                 //[WHY] basic 인증 = Authorization : Basic {}
                 //      authenticated() 에 대해서는 securitycontext로 인증 필요
@@ -72,21 +73,26 @@ public class SecurityConfig {
 
                 )
 
-                // Q : 왜 auth ..?
+                // Q :  token=null일 경우, jwtfilter 에서 인증정보없이 필터가 통과되어서
+                //      인가단계에서 403처리됨
+                //      -> authenticationEntryPoint 추가 401로 반환되도록 처리
                 //[WHAT] 인증 실패 시 처리 (401응답)
-                //[WHY] 필터/security 단에서 발생한 인증 예외는 @ExceptionHandler가 잡지 못한다
-                //      authenticationEntryPoint에서 직접 response를 작성해줘야
-                //      클라이언트가 401응답을 받을 수 있음
+                //[흐름] token=null
+                //      → 필터 통과 (SecurityContext 비어있음)
+                //      → .anyRequest().authenticated() 에서 막힘
+                //      → Spring Security가 예외 종류를 판단
+                //          ├── 인증 안됨 (익명사용자) → AuthenticationException → AuthenticationEntryPoint 호출
+                //          └── 인증은 됐는데 권한 없음 → AccessDeniedException → AccessDeniedHandler 호출
                 .exceptionHandling(e->e
                         .authenticationEntryPoint((request, response, authException) -> {
                             //인증실패했을때
                             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED); //401
-                            response.getWriter().write("토큰이 만료되었습니다");
+                            response.getWriter().write("토큰 null : 인증이 필요합니다");
                         }))
 
                 //[WHAT] JwtFilter를 UsernamePasswordAuthenticationFilter 앞에 삽입
-                //[WHY] springsecurity 필터 체인에서 UsernamePasswordAuthenticationFilter는
-                //        폼 로그인 처리 필터다(?)
+                //[WHY] springsecurity 필터 체인에서 UsernamePasswordAuthenticationFilter
+                //          는 폼 로그인 필터지만, addFilter
                 //        그 앞에 JwtFilter를 끼워넣어야
                 //        토큰 검증 → SecurityContext 저장이 먼저 일어나고
                 //        이후 Security의 인가(authorized) 체크가 올바르게 동작함
@@ -101,6 +107,7 @@ public class SecurityConfig {
      * -시큐리티 있는 경우 : 요청 -> corsfilter -> jwtfiltr
      *                    -> security인가체크(=securityfilterchain)
      *                    -> dispatcheerservlet -> 컨트롤러
+     * [WHAT] authenticated()에 대한 CORS설정
      */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
