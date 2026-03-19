@@ -25,7 +25,7 @@ import java.util.Date;
 @Component
 @RequiredArgsConstructor
 public class JwtProvider {
-    //application.yaml의 jwt.secret 주입
+    //application.yaml의 비밀키,AT만료시간,RT만료시간 주입
     @Value("${jwt.secret}")
     private String secret;
 
@@ -34,13 +34,13 @@ public class JwtProvider {
 
     @Value("${jwt.refresh-expiration}")
     private Long refreshExpiration;
-    //secret 문자열 > jwt 서명용 키 객체로 변환
+    //비밀키 -> jwt 서명용 키 객체로 변환
     private SecretKey getSigningKey(){
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     };
 
-    //at 생성
-    //subject : userId (토큰의 주인이 누군지)
+    //AT 생성
+    //subject : userId 토큰 유저 구분
     //claim : role (권한정보)
     //만료시간 : 현재시간 + accessExpiration
     public String generateAccessToken(Long userId, Role role) {
@@ -52,8 +52,8 @@ public class JwtProvider {
                 .signWith(getSigningKey())  //서명-위조 방지
                 .compact();                 //최종 토큰 문자열 반환
     }
-    //rt 생성
-    //at 재발급용 → role 정보 불필요
+    //RT 생성
+    //AT 재발급용 → role 정보 불필요
     public String generateRefreshToken(Long userId) {
         return Jwts.builder()
                 .subject(String.valueOf(userId))
