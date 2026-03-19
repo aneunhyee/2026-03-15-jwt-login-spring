@@ -40,7 +40,12 @@ public class JwtFilter extends OncePerRequestFilter {
         String token = resolveToken(request);
         System.out.println("token:"+token);
         try {
-            if (token != null && jwtProvider.validateToken(token)) {
+            if(request.getRequestURI().equals("/auth/reissue")){
+                filterChain.doFilter(request, response); //토큰검증없이 통과
+                return;
+            }
+            if(token != null){
+                jwtProvider.validateToken(token); //void, 실패시 예외
                 //springsecurity 저장 : 유저정보추출>객체생성>저장
                 Long userId = jwtProvider.getUserIdFromToken(token);
                 String role = jwtProvider.getRoleFromToken(token);

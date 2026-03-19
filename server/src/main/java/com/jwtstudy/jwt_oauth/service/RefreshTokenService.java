@@ -20,18 +20,16 @@ public class RefreshTokenService {
     //at 재발급
     public ReissueResponseDto reissue(String refreshTokenStr) {
         //rt 유효성검사
-        jwtProvider.validateToken(String.valueOf(refreshTokenStr));
+            jwtProvider.validateRefreshToken(String.valueOf(refreshTokenStr));
+            //db에서 rt 존재확인
+            RefreshToken refreshToken = refreshTokenRepository.findByToken(refreshTokenStr)
+                    .orElseThrow(() -> new CustomException(ErrorCode.NOT_FOUND_REFRESH_TOKEN));
+            //userId 추출
+            User user = refreshToken.getUser();
 
-        //db에서 rt 존재확인
-        RefreshToken refreshToken = refreshTokenRepository.findByToken(refreshTokenStr)
-                .orElseThrow(() -> new CustomException(ErrorCode.NOT_FOUND_REFRESH_TOKEN));
+            //새 at 발급
+            String response = jwtProvider.generateAccessToken(user.getId(),user.getRole());
 
-        //userId 추출
-        User user = refreshToken.getUser();
-
-        //새 at 발급
-        String response = jwtProvider.generateAccessToken(user.getId(),user.getRole());
-
-        return new ReissueResponseDto(response);
+            return new ReissueResponseDto(response);
     }
 }

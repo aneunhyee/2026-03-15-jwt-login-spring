@@ -16,6 +16,7 @@ public class RefreshTokenController {
     
     @PostMapping("/auth/reissue")
     public ResponseEntity<?> reissue(@CookieValue(name="refreshToken") String refreshToken) {
+        System.out.println("reissue:"+refreshToken);
         ReissueResponseDto response = refreshTokenService.reissue(refreshToken);
         return ResponseEntity
                 .status(HttpStatus.OK)

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { logoutApi, userInfoApi } from "../api/loginApi";
-import { setAccessToken } from "../api/axiosInstance";
+import { getAccessToken, setAccessToken } from "../api/axiosInstance";
 import { useNavigate } from "react-router-dom";
 
 export const Home = () => {
@@ -33,10 +33,16 @@ export const Home = () => {
         navigate('/')
     }
 
+    const handleTest = async () => {
+        const { data } = await userInfoApi();
+        console.log(data);
+    }
+
     return (
         <div>
             <h1>{user}님 안녕하세요</h1>
             <button onClick={handleLogout}>로그아웃</button>
+            <button onClick={handleTest}>테스트</button>
         </div>
     )
 }

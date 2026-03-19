@@ -1,4 +1,5 @@
 import axios from "axios";
+import { reissueApi } from "./loginApi";
 
 //AT : 메모리 저장
 //RT : 쿠키 저장
@@ -26,8 +27,21 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
-//응답 인터셉터 - 토큰만료처리
 api.interceptors.response.use(
-)
+    (response) => response,
+    async (error) => {
+        if (error.response?.status === 401) {
+            try {
+                console.log("응답인터셉터 401 감지완료")
+                await reissueApi();
+                return api(error.config);
+            } catch (refreshError) {
+                window.location.href = '/';
+                return Promise.reject(refreshError);
+            }
+        }
+        return Promise.reject(error);
+    }
+);
 
 export default api;

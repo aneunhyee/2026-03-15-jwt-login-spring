@@ -63,7 +63,7 @@ public class JwtProvider {
                 .compact();
     }
 
-    //jwt 토큰 문자열 파싱
+    //AT 토큰 문자열 파싱
     private Claims parseClaims(String token){
         try{
             return Jwts.parser()
@@ -78,15 +78,39 @@ public class JwtProvider {
         }
     }
 
+    //RT 토큰 문자열 파싱
+    private Claims parseRefreshClaims(String token){
+        try{
+            return Jwts.parser()
+                    .verifyWith(getSigningKey()) //서명검증
+                    .build()
+                    .parseSignedClaims(token)  //토큰파싱
+                    .getPayload();              //데이터 반환
+        }catch (ExpiredJwtException e){
+            throw new CustomException(ErrorCode.EXPIRED_REFRESH_TOKEN);
+        }catch (JwtException e){
+            throw new CustomException(ErrorCode.INVALID_TOKEN);
+        }
+    }
+
     //토큰 유효성 검증
     //1. null체크
     //2. 서명 위변조 여부 확인
     //3. 만료 여부 확인
-    public boolean validateToken(String token) {
-        if(token == null) return false;
+
+    //AT 유효성검사
+    public void validateToken(String token) {
+        if (token == null) throw new CustomException(ErrorCode.INVALID_TOKEN);
         parseClaims(token);
-        return true;
     }
+
+    //RT 유효성검사
+    public void validateRefreshToken(String token) {
+        if(token == null) throw new CustomException(ErrorCode.INVALID_TOKEN);
+        parseRefreshClaims(token);
+    }
+
+
     //토큰 커스텀 클레임에서 Id 추출
     public Long getUserIdFromToken(String token) {
         return Long.valueOf(parseClaims(token).getSubject());

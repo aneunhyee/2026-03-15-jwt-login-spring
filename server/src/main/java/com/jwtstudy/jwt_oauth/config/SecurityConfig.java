@@ -1,6 +1,7 @@
 package com.jwtstudy.jwt_oauth.config;
 
 import com.jwtstudy.jwt_oauth.jwt.JwtFilter;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -33,6 +34,12 @@ public class SecurityConfig {
                         .anyRequest().authenticated() //여기에 대한 설정을 CorsConfigurationSource << 얘가 해줌
 
                 )
+                .exceptionHandling(e->e
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            //인증실패했을때
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED); //401
+                            response.getWriter().write("토큰이 만료되었습니다");
+                        }))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

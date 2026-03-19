@@ -1,10 +1,7 @@
 package com.jwtstudy.jwt_oauth.domain;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
@@ -33,4 +30,11 @@ public class RefreshToken {
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    //같은 유저 RT 덮어쓰기
+    public RefreshToken updateToken(String newRefreshToken, LocalDateTime newExpiresAt) {
+        this.token = newRefreshToken;
+        this.expiresAt = newExpiresAt;
+        return this;
+    }
 }

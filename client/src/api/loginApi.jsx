@@ -1,4 +1,4 @@
-import api from "./axiosInstance";
+import api, { getAccessToken, setAccessToken } from "./axiosInstance";
 
 api
 
@@ -16,7 +16,7 @@ export const loginApi = (email, password) => {
 
 /**
  * 유저조회
- * @requires 인증필요 (AT)
+ * @requires 인증필요(AT)
  * @returns {email, name}
  * 
  */
@@ -28,8 +28,19 @@ export const userInfoApi = () => {
 
 /**
  * 로그아웃
- * 
+ * @requires 인증필요(AT)
  */
 export const logoutApi = () => {
     return api.post("/auth/logout")
+}
+
+/**
+ * AT 재발급
+ * @requires 인증필요(AT)
+ * @returns {accessToken}
+ */
+export const reissueApi = async () => {
+    const response = await api.post("/auth/reissue");
+    setAccessToken(response.data.accessToken);
+    console.log(getAccessToken());
 }

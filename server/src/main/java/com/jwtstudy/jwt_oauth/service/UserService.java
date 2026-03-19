@@ -56,20 +56,30 @@ public class UserService {
 
         //일치하면 토큰 발급
         String accessToken = jwtProvider.generateAccessToken(user.getId(),user.getRole());
-        if(refreshTokenRepository.existsByUser(user)) {
-            refreshTokenRepository.deleteByUser(user);
-            refreshTokenRepository.flush();
-        }
+        //RT 있으면 delte하고 새로 저장
+//        if(refreshTokenRepository.existsByUser(user)) {
+//            refreshTokenRepository.deleteByUser(user);
+//            refreshTokenRepository.flush();
+//        }
+
+        //RT 업데이트 발급
         String refreshToken = jwtProvider.generateRefreshToken(user.getId());
 
-        refreshTokenRepository.save(
-                RefreshToken.builder()
-                        .user(user)
-                        .token(refreshToken)
-                        .expiresAt(jwtProvider.getRefreshTokenExpiry())
-                .build()
+        //같은 유저 RT 덮어쓰기
+        RefreshToken refreshTokenEntity = refreshTokenRepository.findByUser(user)
+                        .map(existing -> {
+                            System.out.println("beforeRt:"+existing.getToken());
+                            return existing.updateToken(refreshToken, jwtProvider.getRefreshTokenExpiry());
+                        })
+                                .orElse(RefreshToken.builder()
+                                        .user(user)
+                                        .token(refreshToken)
+                                        .expiresAt(jwtProvider.getRefreshTokenExpiry())
+                                        .build()
+                                );
+        System.out.println("afterRT: " + refreshTokenEntity.getToken());
+        refreshTokenRepository.save(refreshTokenEntity);
 
-        );
 
         return new LoginResponseDto(accessToken, refreshToken);
     }

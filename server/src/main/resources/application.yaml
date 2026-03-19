@@ -7,12 +7,13 @@ spring:
     password : asd798852!
     driver-class-name: com.mysql.jdbc.Driver
   jpa:
+    show-sql: true
     hibernate:
       ddl-auto: none
   config:
     import: optional:file:.env[.properties]
 jwt:
   secret: jwtSecretKeyForJwtOauthProjectPleaseChangeThis
-  access-expiration: 1800000
+  access-expiration: 5000
   refresh-expiration: 604800000
 
