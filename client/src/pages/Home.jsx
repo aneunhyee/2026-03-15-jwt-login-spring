@@ -9,6 +9,7 @@ export const Home = () => {
     const navigate = useNavigate();
 
     const fetchUser = async () => {
+        setUser("");
         try {
             const { data } = await userInfoApi();
             setUser(data.name);
@@ -41,6 +42,7 @@ export const Home = () => {
     return (
         <div>
             <h1>{user}님 안녕하세요</h1>
+            <p>AT:{getAccessToken() ?? "없음"}</p>
             <button onClick={handleLogout}>로그아웃</button>
             <button onClick={handleTest}>테스트</button>
         </div>

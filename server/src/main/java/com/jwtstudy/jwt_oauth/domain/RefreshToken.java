@@ -37,4 +37,13 @@ public class RefreshToken {
         this.expiresAt = newExpiresAt;
         return this;
     }
+
+    //RT 생성 - 정적 팩토리메서드
+    public static RefreshToken build(User user, String token, LocalDateTime expiresAt) {
+        return RefreshToken.builder()
+                .user(user)
+                .token(token)
+                .expiresAt(expiresAt)
+                .build();
+    }
 }

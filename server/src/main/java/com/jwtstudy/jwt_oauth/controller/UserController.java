@@ -1,9 +1,6 @@
 package com.jwtstudy.jwt_oauth.controller;
 
-import com.jwtstudy.jwt_oauth.dto.LoginRequestDto;
-import com.jwtstudy.jwt_oauth.dto.LoginResponseDto;
-import com.jwtstudy.jwt_oauth.dto.RegisterRequestDto;
-import com.jwtstudy.jwt_oauth.dto.UserInfoResponseDto;
+import com.jwtstudy.jwt_oauth.dto.*;
 import com.jwtstudy.jwt_oauth.service.UserService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,12 +20,19 @@ public class UserController {
     private final UserService userService;
     private final HttpServletRequest httpServletRequest;
 
-    @PostMapping("/auth/register")
-    public ResponseEntity<?> register(@RequestBody RegisterRequestDto request) {
-        userService.register(request);
+    @PostMapping("/auth/signUp")
+    public ResponseEntity<?> register(@RequestBody RegisterRequestDto request, HttpServletResponse httpServletResponse) {
+        RegisterResponseDto registerResponse = userService.register(request);
+
+        Cookie cookie = new Cookie("refreshToken", registerResponse.getRefreshToken());
+        cookie.setHttpOnly(true);
+        cookie.setPath("/");
+        cookie.setMaxAge(60*60*24*7);
+        httpServletResponse.addCookie(cookie);
+
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .build();
+                .body(registerResponse);
     }
 
     @PostMapping("/auth/login")

@@ -2,10 +2,7 @@ package com.jwtstudy.jwt_oauth.service;
 
 import com.jwtstudy.jwt_oauth.domain.RefreshToken;
 import com.jwtstudy.jwt_oauth.domain.User;
-import com.jwtstudy.jwt_oauth.dto.LoginRequestDto;
-import com.jwtstudy.jwt_oauth.dto.LoginResponseDto;
-import com.jwtstudy.jwt_oauth.dto.RegisterRequestDto;
-import com.jwtstudy.jwt_oauth.dto.UserInfoResponseDto;
+import com.jwtstudy.jwt_oauth.dto.*;
 import com.jwtstudy.jwt_oauth.exception.CustomException;
 import com.jwtstudy.jwt_oauth.exception.ErrorCode;
 import com.jwtstudy.jwt_oauth.jwt.JwtProvider;
@@ -26,7 +23,8 @@ public class UserService {
 
     //회원가입
     @Transactional
-    public void register(RegisterRequestDto request) {
+    public RegisterResponseDto register(RegisterRequestDto request) {
+
         //중복확인
         if(userRepository.existsByEmail(request.getEmail())){
             throw new CustomException(ErrorCode.DUPLICATE_EMAIL);
@@ -39,7 +37,14 @@ public class UserService {
                 .name(request.getName())
                 .build();
 
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        String accessToken = jwtProvider.generateAccessToken(savedUser.getId(),savedUser.getRole());
+        String refreshToken = jwtProvider.generateRefreshToken(savedUser.getId());
+
+        refreshTokenRepository.save(RefreshToken.build(user, refreshToken, jwtProvider.getRefreshTokenExpiry()));
+
+        return new RegisterResponseDto(accessToken, refreshToken);
     }
 
     //로그인
@@ -71,11 +76,7 @@ public class UserService {
                             System.out.println("beforeRt:"+existing.getToken());
                             return existing.updateToken(refreshToken, jwtProvider.getRefreshTokenExpiry());
                         })
-                                .orElse(RefreshToken.builder()
-                                        .user(user)
-                                        .token(refreshToken)
-                                        .expiresAt(jwtProvider.getRefreshTokenExpiry())
-                                        .build()
+                                .orElse(RefreshToken.build(user, refreshToken, jwtProvider.getRefreshTokenExpiry())
                                 );
         System.out.println("afterRT: " + refreshTokenEntity.getToken());
         refreshTokenRepository.save(refreshTokenEntity);
