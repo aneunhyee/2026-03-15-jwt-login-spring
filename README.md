@@ -1,4 +1,21 @@
-# JWT 구현 정리
+## 흐름 정리
+
+
+- jwt인증인가 흐름
+
+![](images/jwt인증인가.drawio.png)
+
+
+
+
+
+- **Authentication 객체에서 유저 정보 추출
+
+![](images/@AuthenticationPricipal.drawio.png)
+
+
+---
+
 
 ## 1. 토큰 저장 전략
 
