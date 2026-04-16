@@ -54,7 +54,6 @@ public class SecurityConfig {
                 //[WHY] Jwt는 서버가 상태를 저장하지 않은 무상태 방식
                 .sessionManagement(session->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-
                 //[WHAT] 폼 로그인 비활성화
                 //[WHY] springsecurity 기본 제공인 로그인 폼을 사용하지 않음
                 //      jwt 방식은 직접 만든 /auth/login API로 인증하기 때문

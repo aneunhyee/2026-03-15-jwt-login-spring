@@ -48,7 +48,7 @@ api.interceptors.response.use(
                 await reissueApi();
                 return api(error.config);
             } catch (refreshError) {
-                window.location.href = '/'; //이건 나중에 토큰재발급 오류 페이지로 이동??
+                window.location.href = '/'; //RT 만료 시, 로그인 페이지로 이동
                 return Promise.reject(refreshError);
             }
         }
